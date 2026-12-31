@@ -107,5 +107,30 @@ function conta(path,title,event){
 conta('/links','Visitas na página',false);
 for(const a of document.querySelectorAll('[data-k]'))a.addEventListener('click',()=>conta((a.dataset.k.startsWith('copiou')?'':'clicou-')+a.dataset.k,a.dataset.k,true));
 </script>
+<script>
+// Abre no aplicativo quando a página está dentro do navegador do Instagram, TikTok, Facebook etc.
+// Fora deles, o próprio celular decide. Se o app não abrir em 2 s, segue o link normal.
+const APPS={
+  instagram:{ios:'instagram://user?username=andre71carvalho',pkg:'com.instagram.android'},
+  youtube:{ios:'youtube://www.youtube.com/channel/UCYYkptYsvmFpd0J6yhKwHIg',pkg:'com.google.android.youtube'},
+  tiktok:{ios:'snssdk1233://user/profile/6835077219150660613',pkg:'com.zhiliaoapp.musically'},
+  comunidade:{ios:'whatsapp://chat?code=IiDsQL2dzOsD08YStb0GTU',pkg:'com.whatsapp'}
+};
+function linkDoApp(k,url,ua){
+  const app=APPS[k];
+  if(!app||!/Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok|trill|Bytedance|; wv\)/i.test(ua))return null;
+  if(/Android/i.test(ua))return url.replace(/^https:/,'intent:')+'#Intent;scheme=https;package='+app.pkg+';S.browser_fallback_url='+encodeURIComponent(url)+';end';
+  return /iPhone|iPad|iPod/i.test(ua)?app.ios:null;
+}
+for(const a of document.querySelectorAll('[data-k]'))a.addEventListener('click',e=>{
+  const alvo=linkDoApp(a.dataset.k,a.href,navigator.userAgent);
+  if(!alvo)return;
+  e.preventDefault();
+  let saiu=false;const marca=()=>{if(document.hidden)saiu=true};
+  document.addEventListener('visibilitychange',marca);addEventListener('pagehide',()=>saiu=true,{once:true});
+  setTimeout(()=>{document.removeEventListener('visibilitychange',marca);if(!saiu)location.href=a.href},2000);
+  location.href=alvo;
+});
+</script>
 </body>
 </html>
